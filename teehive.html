@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tee-Hive - The Ultimate T-Shirt Store</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background-color: #f4f4f4;
+      background-image: url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      position: relative;
+      animation: fadeIn 0.8s ease-out;
+    }
+    .header {
+      background: rgba(17, 17, 17, 0.95);
+      color: #ffffff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .header-actions button {
+      margin-left: 10px;
+      background: #ff4b2b;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .product {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .product:hover {
+      transform: scale(1.02);
+    }
+
+    .product img {
+      max-width: 100%;
+      border-radius: 8px;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .product button {
+      background: #0077cc;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1002;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.6);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 10% auto;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #28a745;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      display: none;
+      animation: fadein 0.5s, fadeout 0.5s 1.5s;
+      z-index: 1003;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { 
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(0deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    @keyframes fadeout {
+      from {bottom: 30px; opacity: 1;}
+      to {bottom: 0; opacity: 0;}
+    }
+
+    .banner {
+      background: url('https://via.placeholder.com/1200x300?text=Tee-Hive+Banner') no-repeat center center;
+      position: relative;
+      height: 500px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1e1e1e 0%, #3a3a3a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .banner-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .banner-text {
+      background-color: rgba(0, 0, 0, 0.6);
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 600px;
+      animation: slideUp 0.8s ease-out 0.4s both;
+    }
+
+    .banner-text h2 {
+      font-size: 3.5rem;
+      margin: 0;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffcc00, #ff6600);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .banner-text p {
+      margin-top: 0.5rem;
+      font-size: 1.2rem;
+      color: #dddddd;
+      font-size: 1.5rem;
+      margin: 1rem 0 2rem;
+      color: rgba(255,255,255,0.9);
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto
+    }
+    .banner-button {
+      display: inline-block;
+      padding: 15px 30px;
+      background: linear-gradient(135deg, #ff6600, #ff3300);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(255,102,0,0.3);
+      animation: pulse 2s infinite 1s;
+    }
+    .banner-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(255,102,0,0.4);
+    }
+    .tshirt-float {
+      position: absolute;
+      opacity: 0.7;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .tshirt-1 {
+      width: 150px;
+      top: 20%;
+      left: 5%;
+      animation-delay: 0s;
+    }
+    
+    .tshirt-2 {
+      width: 200px;
+      bottom: 10%;
+      left: 15%;
+      animation-delay: 1s;
+    }
+    
+    .tshirt-3 {
+      width: 180px;
+      top: 30%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+    
+    .tshirt-4 {
+      width: 120px;
+      bottom: 20%;
+      right: 5%;
+      animation-delay: 3s;
+    }
+    .latest-release {
+      padding: 2rem;
+      background-color: rgba(255, 255, 255, 0.95);
+      margin: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      animation: slideUp 0.6s ease-out 0.6s both;
+    }
+
+    .latest-release h2 {
+      text-align: center;
+      color: #1e1e1e;
+      margin-bottom: 1rem;
+    }
+
+    .latest-product {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .product {
+      transition: all 0.3s ease;
+      animation: float 4s ease-in-out infinite;
+    }
+    .latest-product img {
+      width: 300px;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .latest-info {
+      max-width: 400px;
+    }
+
+    .latest-info h3 {
+      margin: 0.5rem 0;
+      font-size: 1.8rem;
+      color: #1e1e1e;
+    }
+
+    .latest-info .price {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #ff6600;
+      margin-top: 0.5rem;
+    }
+
+    .latest-info button {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background-color: #1e1e1e;
+      color: #ffcc00;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    footer {
+      background-color: #1e1e1e;
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      border-top: 4px solid #f97316;
+      margin-top: 50px;
+    }
+
+    .footer-section {
+      flex: 1 1 250px;
+      margin: 10px;
+    }
+
+    .footer-section h3 {
+      border-bottom: 2px solid #f97316;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+
+    .footer-section p,
+    .footer-section ul {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .footer-section ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .form-container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Form Header */
+    .form-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .form-header h2 {
+      color: #1e1e1e;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .form-header p {
+      color: #666;
+      font-size: 0.9rem;
+    }
+    
+    /* Form Input Styles */
+    .form-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #555;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+      border-color: #0077cc;
+      box-shadow: 0 0 0 3px rgba(0, 119, 204, 0.1);
+      outline: none;
+    }
+    
+    /* Form Button Styles */
+    .form-button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #0077cc, #00a0e9);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+    
+    .form-button:hover {
+      background: linear-gradient(135deg, #0066b3, #0088cc);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 119, 204, 0.2);
+    }
+    
+    /* Form Footer Links */
+    .form-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .form-footer a {
+      color: #0077cc;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .form-footer a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Input Icons (optional) */
+    .input-icon {
+      position: absolute;
+      right: 15px;
+      top: 38px;
+      color: #999;
+    }
+    
+    /* Error Messages */
+    .error-message {
+      color: #e74c3c;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+    
+    /* Social Login (optional) */
+    .social-login {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    
+    .social-login p {
+      color: #666;
+      font-size: 0.9rem;
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    
+    .social-login p::before,
+    .social-login p::after {
+      content: "";
+      position: absolute;
+      height: 1px;
+      width: 30%;
+      background: #e0e0e0;
+      top: 50%;
+    }
+    
+    .social-login p::before {
+      left: 0;
+    }
+    
+    .social-login p::after {
+      right: 0;
+    }
+    
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+    
+    .social-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .social-icon:hover {
+      background: #e0e0e0;
+    }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    padding: 1rem;
+  }
+  
+  .header-actions {
+    margin-top: 1rem;
+  }
+  
+  .header-search {
+    margin: 1rem 0;
+    width: 100%;
+  }
+  
+  .product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  
+  .latest-product {
+    flex-direction: column;
+  }
+  
+  .banner-text h2 {
+    font-size: 2rem;
+  }
+  
+  .banner-text p {
+    font-size: 1rem;
+  }
+  
+  .modal-content {
+    width: 95%;
+    margin: 20% auto;
+  }
+}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Tee-Hive</h1>
+    <div class="header-actions">
+      <button onclick="handleLogin()">Login</button>
+      <button onclick="handleRegister()">Register</button>
+      <button onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+    </div>
+  </header>
+  
+  <div class="banner">
+    <div class="particles" id="particles"></div>
+    
+    <!-- Floating t-shirt images -->
+    <img src="images/11.jpg" class="tshirt-float tshirt-1" alt="T-shirt design">
+    <img src="images/17.jpg" class="tshirt-float tshirt-2" alt="T-shirt design">
+    <img src="images/14.jpg" class="tshirt-float tshirt-3" alt="T-shirt design">
+    <img src="images/21.jpg" class="tshirt-float tshirt-4" alt="T-shirt design">
+    
+    <div class="banner-content">
+      <div class="banner-text">
+        <h2>Summer Collection Launch</h2>
+        <p>Discover our limited edition designs - 30% off for the first 100 customers!</p>
+        <a href="#all-products" class="banner-button">Shop Now</a>
+      </div>
+    </div>
+  </div>
+
+  
+  <section class="latest-release">
+    <h2>🔥 Latest Release</h2>
+    <div class="latest-product">
+      <img src="images/exclusive.jpeg" alt="Tee of Peace">
+      <div class="latest-info">
+        <h3>Tee of Peace</h3>
+        <p>Experience the bold glow of street fashion with our newest drop.</p>
+        <p class="price">Rs 599.00</p>
+        <button onclick="addToCart('Tee of Peace', 599)">Shop Now</button>
+      </div>
+    </div>
+  </section>
+  
+  <section id="all-products" class="product-grid"></section>
+  
+  <div id="cart-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="toggleCart()">&times;</span>
+      <h2>Your Cart</h2>
+      <ul id="cart-items"></ul>
+      <p id="cart-total">Total: Rs 0.00</p>
+    </div>
+  </div>
+  
+  <div id="message" class="toast"></div>
+  
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeLoginModal()">&times;</span>
+      <div class="form-container">
+        <div class="form-header">
+          <h2>Welcome Back</h2>
+          <p>Login to access your account and continue shopping</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="loginUser(event)">
+          <div class="form-group">
+            <label for="loginUsername">Username or Email</label>
+            <input type="text" id="loginUsername" required placeholder="Enter your username or email">
+            <div class="error-message" id="username-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter your password">
+            <div class="error-message" id="password-error"></div>
+          </div>
+          
+          <button type="submit" class="form-button">Login</button>
+          
+          <div class="form-footer">
+            <p>Don't have an account? <a href="#" onclick="switchToRegister()">Sign up</a></p>
+            <p><a href="#">Forgot password?</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeRegisterModal()">&times;</span>
+      <div class="form-container">
+        <div class="form-header">
+          <h2>Create Account</h2>
+          <p>Join Tee-Hive to start your fashion journey</p>
+        </div>
+        
+        <form id="registerForm" onsubmit="registerUser(event)">
+          <div class="form-group">
+            <label for="registerUsername">Username</label>
+            <input type="text" id="registerUsername" required placeholder="Choose a username">
+            <div class="error-message" id="register-username-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerEmail">Email</label>
+            <input type="email" id="registerEmail" required placeholder="Enter your email">
+            <div class="error-message" id="register-email-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="registerPassword">Password</label>
+            <input type="password" id="registerPassword" required placeholder="Create a password">
+            <div class="error-message" id="register-password-error"></div>
+          </div>
+          
+          <button type="submit" class="form-button">Create Account</button>
+          
+          <div class="social-login">
+            <p>Or sign up with</p>
+            <div class="social-icons">
+              <div class="social-icon">G</div>
+              <div class="social-icon">F</div>
+              <div class="social-icon">T</div>
+            </div>
+          </div>
+          
+          <div class="form-footer">
+            <p>Already have an account? <a href="#" onclick="switchToLogin()">Login</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <footer>
+    <div class="footer-section">
+      <h3>Contact Us</h3>
+      <p>Email: support@teehive.com</p>
+      <p>Phone: +91 9798479508</p>
+      <p>Address: VIT Vellore</p>
+    </div>
+    <div class="footer-section">
+      <h3>Our Team</h3>
+      <ul>
+        <li>Ankur Gupta</li>
+        <li>Arghya Chatterjee</li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <p>&copy; 2025 Tee-Hive. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Add at the top of your script
+let currentUser = null;
+
+// Update login function
+function loginUser(event) {
+  // ... existing validation code ...
+  
+  if (user.password === password) {
+    currentUser = user;
+    showMessage(`Welcome back, ${user.username}!`);
+    updateUserStatus();
+    closeLoginModal();
+  }
+  // ... rest of the function ...
+}
+
+// Add logout function
+function logoutUser() {
+  currentUser = null;
+  updateUserStatus();
+  showMessage("You've been logged out.");
+}
+
+// Add user status display
+function updateUserStatus() {
+  const headerActions = document.querySelector('.header-actions');
+  if (currentUser) {
+    headerActions.innerHTML = `
+      <span>Welcome, ${currentUser.username}</span>
+      <button onclick="logoutUser()">Logout</button>
+      <button onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+    `;
+  } else {
+    headerActions.innerHTML = `
+      <button onclick="handleLogin()">Login</button>
+      <button onclick="handleRegister()">Register</button>
+      <button onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+    `;
+  }
+  updateCartCount();
+}
+
+// Call this on page load
+window.onload = () => {
+  loadCart();
+  displayProducts();
+  updateUserStatus();
+};
+    const products = [
+    {
+        name: 'Classic Tee',
+        price: 499,
+        imageUrl: 'images/7.jpg'
+      },
+      {
+        name: 'Urban Vibes Tee',
+        price: 499,
+        imageUrl: 'images/2.jpg'
+      },
+      {
+        name: 'Retro Print Tee',
+        price: 399,
+        imageUrl: 'images/3.jpg'
+      },
+      {
+        name: 'Eco Cotton Tee',
+        price: 649,
+        imageUrl: 'images/4.jpg'
+      },
+      {
+        name: 'Vintage  Tee',
+        price: 1299,
+        imageUrl: 'images/5.jpg'
+      },
+      {
+        name: 'Street Style Tee',
+        price: 899,
+        imageUrl: 'images/6.jpg'
+      },
+      {
+        name: 'The GENZ tee',
+        price: 649,
+        imageUrl: 'images/8.jpg'
+      },
+      {
+        name: 'Majestic Tee',
+        price: 649,
+        imageUrl: 'images/9.jpg'
+      },
+      {
+        name: 'Signature Tee',
+        price: 449,
+        imageUrl: 'images/20.jpg'
+      },
+      {
+        name: 'The Vintage Tee',
+        price: 649,
+        imageUrl: 'images/21.jpg'
+      },
+      {
+        name: 'Signature Tee',
+        price: 649,
+        imageUrl: 'images/10.jpg'
+      },
+      {
+        name: 'Black Solid Tee',
+        price: 649,
+        imageUrl: 'images/11.jpg'
+      },
+      {
+        name: 'Red Solid Tee',
+        price: 499,
+        imageUrl: 'images/12.jpg'
+      },
+      {
+        name: 'Nirvana Tee',
+        price: 549,
+        imageUrl: 'images/13.jpg'
+      },
+      {
+        name: 'Vierdo Tee',
+        price: 599,
+        imageUrl: 'images/14.jpg'
+      },
+      {
+        name: 'LA Tee',
+        price: 549,
+        imageUrl: 'images/15.jpg'
+      },
+      {
+        name: '4D Tee',
+        price: 749,
+        imageUrl: 'images/16.jpg'
+      },
+      {
+        name: 'Chose Peace Tee',
+        price: 849,
+        imageUrl: 'images/17.jpg'
+      },
+      {
+        name: 'Basic Gym Tee',
+        price: 549,
+        imageUrl: 'images/18.jpg'
+      },
+      {
+        name: 'Conquer Tee',
+        price: 599,
+        imageUrl: 'images/19.jpg'
+      }
+    ];
+    let cart = [];
+
+    function displayProducts() {
+      const productContainer = document.getElementById('all-products');
+      productContainer.innerHTML = '';
+      
+      products.forEach(product => {
+        const productHTML = `
+          <div class="product">
+            <img src="${product.imageUrl}" alt="${product.name}">
+            <h3>${product.name}</h3>
+            <p>Rs ${product.price.toFixed(2)}</p>
+            <button onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+          </div>
+        `;
+        productContainer.innerHTML += productHTML;
+      });
+    } 
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      updateCart();
+      showMessage(`${name} added to cart.`);
+      saveCart();
+    }
+
+    function updateCart() {
+      const cartList = document.getElementById('cart-items');
+      const cartTotal = document.getElementById('cart-total');
+      cartList.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${item.name} - Rs ${item.price.toFixed(2)}
+          <button onclick="removeFromCart(${index})" style="margin-left: 10px; background: red; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">X</button>
+        `;
+        cartList.appendChild(li);
+        total += item.price;
+      });
+
+      cartTotal.textContent = `Total: Rs ${total.toFixed(2)}`;
+      updateCartCount();
+    }
+
+    function showMessage(msg) {
+      const messageBox = document.getElementById('message');
+      messageBox.textContent = msg;
+      messageBox.style.display = 'block';
+      setTimeout(() => {
+        messageBox.style.display = 'none';
+      }, 3000);
+    }
+
+    function handleLogin() {
+      document.getElementById("loginModal").style.display = "block";
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").style.display = "none";
+    }
+
+    function loginUser(event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const savedData = localStorage.getItem("user_" + username);
+
+      if (savedData) {
+        const user = JSON.parse(savedData);
+        if (user.password === password) {
+          showMessage(`Welcome back, ${user.username}!`);
+          closeLoginModal();
+        } else {
+          showMessage("Incorrect password. Try again.");
+        }
+      } else {
+        showMessage("User not found. Please register.");
+      }
+    }
+
+    function handleRegister() {
+      document.getElementById("registerModal").style.display = "block";
+    }
+
+    function closeRegisterModal() {
+      document.getElementById("registerModal").style.display = "none";
+    }
+
+    function registerUser(event) {
+      event.preventDefault();
+      const username = document.getElementById("registerUsername").value.trim();
+      const email = document.getElementById("registerEmail").value.trim();
+      const password = document.getElementById("registerPassword").value.trim();
+
+      if (username && email && password) {
+        const userData = {
+          username,
+          email,
+          password
+        };
+
+        localStorage.setItem("user_" + username, JSON.stringify(userData));
+        showMessage(`Welcome, ${username}! Thanks for registering.`);
+        closeRegisterModal();
+      } else {
+        showMessage("Please fill in all fields.");
+      }
+    }
+
+    function removeFromCart(index) {
+      const removedItem = cart.splice(index, 1)[0];
+      updateCart();
+      showMessage(`${removedItem.name} removed from cart.`);
+      saveCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function loadCart() {
+      const saved = localStorage.getItem('cart');
+      if (saved) {
+        cart = JSON.parse(saved);
+        updateCart();
+      }
+    }
+
+    function updateCartCount() {
+      document.getElementById('cart-count').textContent = cart.length;
+    }
+
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
+    function switchToRegister() {
+      closeLoginModal();
+      handleRegister();
+    }
+    
+    function switchToLogin() {
+      closeRegisterModal();
+      handleLogin();
+    }
+    
+    // Enhanced form validation
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    
+    function loginUser(event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      
+      // Reset errors
+      document.getElementById("username-error").style.display = "none";
+      document.getElementById("password-error").style.display = "none";
+      
+      // Basic validation
+      if (!username) {
+        document.getElementById("username-error").textContent = "Username or email is required";
+        document.getElementById("username-error").style.display = "block";
+        return;
+      }
+      
+      if (!password) {
+        document.getElementById("password-error").textContent = "Password is required";
+        document.getElementById("password-error").style.display = "block";
+        return;
+      }
+      
+      // Existing login logic
+      const savedData = localStorage.getItem("user_" + username);
+      if (savedData) {
+        const user = JSON.parse(savedData);
+        if (user.password === password) {
+          showMessage(`Welcome back, ${user.username}!`);
+          closeLoginModal();
+        } else {
+          document.getElementById("password-error").textContent = "Incorrect password";
+          document.getElementById("password-error").style.display = "block";
+        }
+      } else {
+        document.getElementById("username-error").textContent = "User not found";
+        document.getElementById("username-error").style.display = "block";
+      }
+    }
+    
+    function registerUser(event) {
+      event.preventDefault();
+      const username = document.getElementById("registerUsername").value.trim();
+      const email = document.getElementById("registerEmail").value.trim();
+      const password = document.getElementById("registerPassword").value.trim();
+      
+      // Reset errors
+      document.getElementById("register-username-error").style.display = "none";
+      document.getElementById("register-email-error").style.display = "none";
+      document.getElementById("register-password-error").style.display = "none";
+      
+      // Validation
+      let isValid = true;
+      
+      if (username.length < 4) {
+        document.getElementById("register-username-error").textContent = "Username must be at least 4 characters";
+        document.getElementById("register-username-error").style.display = "block";
+        isValid = false;
+      }
+      
+      if (!validateEmail(email)) {
+        document.getElementById("register-email-error").textContent = "Please enter a valid email";
+        document.getElementById("register-email-error").style.display = "block";
+        isValid = false;
+      }
+      
+      if (password.length < 6) {
+        document.getElementById("register-password-error").textContent = "Password must be at least 6 characters";
+        document.getElementById("register-password-error").style.display = "block";
+        isValid = false;
+      }
+      
+      if (!isValid) return;
+      
+      // Check if user exists
+      if (localStorage.getItem("user_" + username)) {
+        document.getElementById("register-username-error").textContent = "Username already taken";
+        document.getElementById("register-username-error").style.display = "block";
+        return;
+      }
+      
+      // Register user
+      const userData = {
+        username,
+        email,
+        password
+      };
+      
+      localStorage.setItem("user_" + username, JSON.stringify(userData));
+      showMessage(`Welcome, ${username}! Thanks for registering.`);
+      closeRegisterModal();
+    }
+    // Initialize the page
+    window.onload = () => {
+      loadCart();
+      displayProducts();
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random properties
+        const size = Math.random() * 10 + 5;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const delay = Math.random() * 5;
+        const duration = Math.random() * 10 + 10;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}%`;
+        particle.style.top = `${posY}%`;
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.opacity = Math.random() * 0.5 + 0.1;
+        
+        particlesContainer.appendChild(particle);
+      }
+      
+      // Parallax effect for floating t-shirts
+      window.addEventListener('mousemove', function(e) {
+        const x = e.clientX / window.innerWidth;
+        const y = e.clientY / window.innerHeight;
+        
+        document.querySelector('.tshirt-1').style.transform = 
+          `translate(calc(${x * 20}px - 50%), calc(${y * 20}px - 50%)) rotate(${x * 10}deg)`;
+        
+        document.querySelector('.tshirt-2').style.transform = 
+          `translate(calc(${x * -15}px - 50%), calc(${y * -15}px - 50%)) rotate(${x * -8}deg)`;
+          
+        document.querySelector('.tshirt-3').style.transform = 
+          `translate(calc(${x * -25}px - 50%), calc(${y * 15}px - 50%)) rotate(${x * -5}deg)`;
+          
+        document.querySelector('.tshirt-4').style.transform = 
+          `translate(calc(${x * 10}px - 50%), calc(${y * -10}px - 50%)) rotate(${x * 5}deg)`;
+      });
+    });
+  </script>
+</body>
+</html>
